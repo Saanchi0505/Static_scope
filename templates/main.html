@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>StaticScope</title>
+
+  <!-- React -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+
+  <!-- Babel -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <!-- Font Awesome -->
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+  />
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(to bottom right, #0f172a, #020617);
+      color: #e2e8f0;
+      min-height: 100vh;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    .navbar {
+      background: rgba(17, 24, 39, 0.8);
+      backdrop-filter: blur(10px);
+      padding: 16px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+    }
+
+    .logo-box {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: linear-gradient(to right, #3b82f6, #06b6d4);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-right: 12px;
+    }
+
+    .logo-text {
+      font-size: 24px;
+      font-weight: bold;
+      color: white;
+    }
+
+    .nav-links a {
+      color: #cbd5e1;
+      margin-left: 24px;
+      text-decoration: none;
+      transition: 0.3s;
+    }
+
+    .nav-links a:hover {
+      color: white;
+    }
+
+    .hero {
+      text-align: center;
+      padding: 80px 20px;
+    }
+
+    .hero h1 {
+      font-size: 56px;
+      color: white;
+      margin-bottom: 24px;
+    }
+
+    .hero p {
+      max-width: 800px;
+      margin: auto;
+      color: #cbd5e1;
+      font-size: 18px;
+      line-height: 1.6;
+      margin-bottom: 32px;
+    }
+
+    .hero button {
+      background: linear-gradient(to right, #3b82f6, #06b6d4);
+      border: none;
+      padding: 14px 28px;
+      border-radius: 10px;
+      color: white;
+      cursor: pointer;
+      font-size: 16px;
+      transition: 0.3s;
+    }
+
+    .hero button:hover {
+      transform: scale(1.05);
+    }
+
+    .section-title {
+      text-align: center;
+      font-size: 36px;
+      color: white;
+      margin-bottom: 30px;
+    }
+
+    .about-box {
+      max-width: 1000px;
+      margin: auto;
+      background: rgba(31, 41, 55, 0.4);
+      border: 1px solid #374151;
+      border-radius: 20px;
+      padding: 40px;
+    }
+
+    .about-box p {
+      color: #cbd5e1;
+      text-align: center;
+      line-height: 1.7;
+    }
+
+    .tools {
+      padding: 60px 20px;
+    }
+
+    .cards {
+      max-width: 1300px;
+      margin: auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 24px;
+    }
+
+    .card {
+      background: linear-gradient(to bottom right, #1f2937, #111827);
+      border: 1px solid #374151;
+      border-radius: 18px;
+      padding: 24px;
+      transition: 0.3s;
+    }
+
+    .card:hover {
+      transform: translateY(-8px);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .card-left {
+      display: flex;
+      align-items: center;
+    }
+
+    .card-left i {
+      font-size: 28px;
+      margin-right: 12px;
+    }
+
+    .card h3 {
+      color: white;
+      font-size: 24px;
+    }
+
+    .beta {
+      background: rgba(30, 64, 175, 0.4);
+      color: #93c5fd;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+    }
+
+    .card p {
+      color: #9ca3af;
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+
+    .paste-btn,
+    .analyze-btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      transition: 0.3s;
+      font-size: 15px;
+    }
+
+    .paste-btn {
+      background: #1f2937;
+      border: 1px solid #374151;
+      color: #d1d5db;
+      margin-bottom: 16px;
+    }
+
+    .paste-btn:hover {
+      background: #2a3648;
+    }
+
+    textarea {
+      width: 100%;
+      height: 140px;
+      background: #0f172a;
+      border: 1px solid #374151;
+      border-radius: 10px;
+      padding: 14px;
+      color: white;
+      resize: none;
+      margin-bottom: 16px;
+      outline: none;
+    }
+
+    .analyze-btn {
+      background: linear-gradient(to right, #3b82f6, #06b6d4);
+      color: white;
+    }
+
+    .analyze-btn:hover {
+      opacity: 0.9;
+    }
+
+    .result-section {
+      max-width: 900px;
+      margin: 70px auto;
+      background: rgba(17, 24, 39, 0.7);
+      border: 1px solid #374151;
+      border-radius: 24px;
+      padding: 40px;
+    }
+
+    .result-box {
+      background: rgba(31, 41, 55, 0.5);
+      border: 1px solid #374151;
+      border-radius: 16px;
+      padding: 30px;
+      margin-top: 24px;
+    }
+
+    .result-box p {
+      font-size: 20px;
+      margin-bottom: 16px;
+      color: #d1d5db;
+    }
+
+    .high {
+      color: #f87171;
+      font-weight: bold;
+    }
+
+    .medium {
+      color: #facc15;
+      font-weight: bold;
+    }
+
+    .low {
+      color: #4ade80;
+      font-weight: bold;
+    }
+
+    footer {
+      background: #111827;
+      padding: 24px;
+      text-align: center;
+      color: #9ca3af;
+      margin-top: 60px;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useRef } = React;
+
+    function LanguageCard({ lang, onResult }) {
+      const [code, setCode] = useState("");
+      const [loading, setLoading] = useState(false);
+
+      const handlePaste = async () => {
+        try {
+          const text = await navigator.clipboard.readText();
+          setCode(text);
+        } catch {
+          alert("Clipboard access denied");
+        }
+      };
+
+      const analyzeCode = async () => {
+        if (!code.trim()) {
+          alert("Paste some code first");
+          return;
+        }
+
+        try {
+          setLoading(true);
+
+          // ✅ CALL FLASK BACKEND
+          const response = await fetch("http://127.0.0.1:5000/predict", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ code }),
+          });
+
+          const data = await response.json();
+
+          if (data.error) {
+            alert(data.error);
+            return;
+          }
+
+          onResult({
+            language: data.language,
+            severity: data.severity,
+          });
+
+        } catch (error) {
+          console.error(error);
+          alert("Backend connection failed");
+        } finally {
+          setLoading(false);
+        }
+      };
+
+      return (
+        <div className="card">
+
+          <div className="card-header">
+
+            <div className="card-left">
+              <i className={`${lang.icon} ${lang.color}`}></i>
+              <h3>{lang.name}</h3>
+            </div>
+
+            <span className="beta">Beta</span>
+
+          </div>
+
+          <p>
+            Analyze {lang.name} code for complexity and bugs.
+          </p>
+
+          <button
+            className="paste-btn"
+            onClick={handlePaste}
+          >
+            <i className="fa-solid fa-paste"></i> Paste Code
+          </button>
+
+          <textarea
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+            placeholder={`Paste ${lang.name} code here...`}
+          ></textarea>
+
+          <button
+            className="analyze-btn"
+            onClick={analyzeCode}
+          >
+            {loading ? "Analyzing..." : "Analyze Code"}
+          </button>
+
+        </div>
+      );
+    }
+
+    function App() {
+      const [result, setResult] = useState(null);
+
+      const resultRef = useRef(null);
+
+      const languages = [
+        {
+          name: "Python",
+          icon: "fa-brands fa-python",
+          color: "high",
+        },
+        {
+          name: "Java",
+          icon: "fa-brands fa-java",
+          color: "medium",
+        },
+        {
+          name: "C",
+          icon: "fa-solid fa-c",
+          color: "low",
+        },
+        {
+          name: "C++",
+          icon: "fa-solid fa-code",
+          color: "low",
+        },
+      ];
+
+      const handleResult = (data) => {
+        setResult(data);
+
+        setTimeout(() => {
+          resultRef.current?.scrollIntoView({
+            behavior: "smooth",
+          });
+        }, 100);
+      };
+
+      return (
+        <div>
+
+          {/* Navbar */}
+          <nav className="navbar">
+
+            <div className="logo">
+
+              <div className="logo-box">
+                <i className="fa-solid fa-code"></i>
+              </div>
+
+              <span className="logo-text">
+                StaticScope
+              </span>
+
+            </div>
+
+            <div className="nav-links">
+              <a href="#about">About</a>
+              <a href="#tools">Tools</a>
+              <a href="#">Sign In</a>
+            </div>
+
+          </nav>
+
+          {/* Hero */}
+          <section className="hero">
+
+            <h1>
+              Advanced Code Complexity Analysis
+            </h1>
+
+            <p>
+              StaticScope helps developers identify complex,
+              risky, and potentially buggy code before it
+              becomes a problem. Supports Python, Java,
+              C, and C++ with intelligent static analysis.
+            </p>
+
+            <button>
+              Get Started
+            </button>
+
+          </section>
+
+          {/* About */}
+          <section id="about">
+
+            <h2 className="section-title">
+              About StaticScope
+            </h2>
+
+            <div className="about-box">
+
+              <p>
+                StaticScope is a static code analysis platform
+                designed to evaluate code quality, complexity,
+                and defect risk. By analyzing your code before runtime,
+                we help identify issues that could lead to bugs,
+                vulnerabilities, or maintenance nightmares.
+              </p>
+
+            </div>
+
+          </section>
+
+          {/* Tools */}
+          <section
+            id="tools"
+            className="tools"
+          >
+
+            <h2 className="section-title">
+              Code Analysis Tools
+            </h2>
+
+            <div className="cards">
+
+              {languages.map((lang, index) => (
+                <LanguageCard
+                  key={index}
+                  lang={lang}
+                  onResult={handleResult}
+                />
+              ))}
+
+            </div>
+
+          </section>
+
+          {/* Result */}
+          {result && (
+            <section
+              ref={resultRef}
+              className="result-section"
+            >
+
+              <h2 className="section-title">
+                Analysis Result
+              </h2>
+
+              <div className="result-box">
+
+                <p>
+                  Language:
+                  <strong> {result.language}</strong>
+                </p>
+
+                <p>
+                  Severity:
+                  <span
+                    className={
+                      result.severity === "High"
+                        ? "high"
+                        : result.severity === "Medium"
+                        ? "medium"
+                        : "low"
+                    }
+                  >
+                    {" "}
+                    {result.severity}
+                  </span>
+                </p>
+
+              </div>
+
+            </section>
+          )}
+
+          {/* Footer */}
+          <footer>
+            © 2026 StaticScope
+          </footer>
+
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>
